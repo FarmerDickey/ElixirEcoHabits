@@ -5,35 +5,38 @@ defmodule EcoHabitsWeb.ProfileLive do
 
   def mount(_params, _session, socket) do
     user = socket.assigns.current_user
-    changeset = Accounts.change_user_profile(user)
+    form = user |> Accounts.change_user_profile() |> to_form()
 
     {:ok,
      socket
      |> assign(:page_title, "Meu Perfil")
-     |> assign(:changeset, changeset)
+     |> assign(:form, form)
      |> assign(:saved, false)}
   end
 
   def handle_event("validate", %{"user" => params}, socket) do
-    changeset =
+    form =
       socket.assigns.current_user
       |> Accounts.change_user_profile(params)
       |> Map.put(:action, :validate)
+      |> to_form()
 
-    {:noreply, assign(socket, :changeset, changeset)}
+    {:noreply, assign(socket, :form, form)}
   end
 
   def handle_event("save", %{"user" => params}, socket) do
     case Accounts.update_user_profile(socket.assigns.current_user, params) do
       {:ok, user} ->
+        form = user |> Accounts.change_user_profile() |> to_form()
+
         {:noreply,
          socket
          |> assign(:current_user, user)
-         |> assign(:changeset, Accounts.change_user_profile(user))
+         |> assign(:form, form)
          |> assign(:saved, true)}
 
       {:error, changeset} ->
-        {:noreply, assign(socket, :changeset, changeset)}
+        {:noreply, assign(socket, :form, to_form(changeset))}
     end
   end
 
@@ -61,12 +64,12 @@ defmodule EcoHabitsWeb.ProfileLive do
         </div>
 
         <.simple_form
-          for={@changeset}
+          for={@form}
           phx-change="validate"
           phx-submit="save"
         >
-          <.input field={@changeset[:name]} type="text" label="Nome" required />
-          <.input field={@changeset[:bio]} type="textarea" label="Bio" placeholder="Conte um pouco sobre você e suas metas ambientais..." />
+          <.input field={@form[:name]} type="text" label="Nome" required />
+          <.input field={@form[:bio]} type="textarea" label="Bio" placeholder="Conte um pouco sobre você e suas metas ambientais..." />
 
           <:actions>
             <.button phx-disable-with="Salvando...">Salvar Perfil</.button>
@@ -78,3 +81,4 @@ defmodule EcoHabitsWeb.ProfileLive do
     """
   end
 end
+
