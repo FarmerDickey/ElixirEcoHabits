@@ -67,7 +67,10 @@ defmodule EcoHabitsWeb.Router do
     put "/users/settings", UserSettingsController, :update
     get "/users/settings/confirm_email/:token", UserSettingsController, :confirm_email
 
-    live "/profile", ProfileLive, :index
+    live_session :require_authenticated_user,
+      on_mount: [{EcoHabitsWeb.UserAuth, :ensure_authenticated}] do
+      live "/profile", ProfileLive, :index
+    end
   end
 
   scope "/", EcoHabitsWeb do
