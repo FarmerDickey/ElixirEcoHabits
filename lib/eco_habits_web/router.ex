@@ -70,6 +70,10 @@ defmodule EcoHabitsWeb.Router do
     live_session :require_authenticated_user,
       on_mount: [{EcoHabitsWeb.UserAuth, :ensure_authenticated}] do
       live "/profile", ProfileLive, :index
+
+      live "/habits", HabitLive.Index, :index
+      live "/habits/new", HabitLive.Index, :new
+      live "/habits/:id/edit", HabitLive.Index, :edit
     end
   end
 
